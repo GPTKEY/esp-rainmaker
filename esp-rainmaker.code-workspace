@@ -1,0 +1,29 @@
+{
+    "folders": [
+        {
+            "name": "switch (ESP-IDF App)",
+            "path": "examples/switch"
+        },
+        {
+            "name": "esp-rainmaker (Repository)",
+            "path": "."
+        }
+    ],
+    "settings": {
+        "idf.currentSetup": "F:\\esp\\.espressif\\v6.0.1\\esp-idf",
+        "idf.flashType": "JTAG",
+        "idf.portWin": "COM11",
+        "idf.openOcdConfigs": [
+            "board/esp32s3-builtin.cfg"
+        ],
+        "files.exclude": {
+            "**/build": true
+        },
+        "search.exclude": {
+            "**/build": true
+        },
+        "files.watcherExclude": {
+            "**/build/**": true
+        }
+    }
+}

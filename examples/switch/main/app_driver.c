@@ -163,7 +163,11 @@ static void push_btn_cb(void *arg, void *data)
 
 static void set_power_state(bool target)
 {
-    gpio_set_level(OUTPUT_GPIO, target);
+    /*
+     * 当前 ESP32-S3 板使用内置 USB Serial/JTAG，GPIO19/20 被 USB D-/D+
+     * 占用。此示例没有外接继电器输出，Switch 状态仅通过 GPIO48 的
+     * WS2812 指示，不能再将 CONFIG_EXAMPLE_OUTPUT_GPIO 配置为普通输出。
+     */
     app_indicator_set(target);
 }
 
@@ -186,14 +190,7 @@ void app_driver_init()
         app_reset_button_register(btn_handle, WIFI_RESET_BUTTON_TIMEOUT, FACTORY_RESET_BUTTON_TIMEOUT);
     }
 
-    /* Configure power */
-    gpio_config_t io_conf = {
-        .mode = GPIO_MODE_OUTPUT,
-        .pull_up_en = 1,
-    };
-    io_conf.pin_bit_mask = ((uint64_t)1 << OUTPUT_GPIO);
-    /* Configure the GPIO */
-    gpio_config(&io_conf);
+    /* 该板仅使用 WS2812 作为 Switch 状态指示，避免占用 USB JTAG 的 GPIO19。 */
     app_indicator_init();
 }
 

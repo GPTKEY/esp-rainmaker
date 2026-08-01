@@ -121,6 +121,7 @@ static void wifi_init_sta()
 esp_err_t app_wifi_internal_init(void)
 {
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
+    ESP_LOGI(TAG, "[BLE-DIAG] Initialising network provisioning backend");
     /* Initialize TCP/IP */
     esp_netif_init();
     /* Register event handler for Provisioning related events */
@@ -130,6 +131,7 @@ esp_err_t app_wifi_internal_init(void)
     esp_netif_create_default_wifi_sta();
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+    ESP_LOGI(TAG, "[BLE-DIAG] Network provisioning backend initialised");
     return ESP_OK;
 #else /* CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD */
     return ESP_ERR_NOT_SUPPORTED;
@@ -141,6 +143,15 @@ esp_err_t app_wifi_internal_start(const char *pop, const char *service_name,
                                   size_t mfg_data_len, bool *provisioned)
 {
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
+    ESP_LOGI(TAG,
+             "[BLE-DIAG] Start requested: transport=BLE security=%d service=%s mfg_len=%u",
+#if CONFIG_APP_PROV_SECURITY_VERSION_2
+             2,
+#else
+             1,
+#endif
+             service_name ? service_name : "(null)", (unsigned int)mfg_data_len);
+
     /* Configuration for the provisioning manager */
     network_prov_mgr_config_t config = {
 #ifdef CONFIG_APP_NETWORK_RESET_PROV_ON_FAILURE
@@ -173,9 +184,20 @@ esp_err_t app_wifi_internal_start(const char *pop, const char *service_name,
 
     /* Initialize provisioning manager with the
      * configuration parameters set above */
-    ESP_ERROR_CHECK(network_prov_mgr_init(config));
+    esp_err_t err = network_prov_mgr_init(config);
+    ESP_LOGI(TAG, "[BLE-DIAG] network_prov_mgr_init returned: %s (0x%x)",
+             esp_err_to_name(err), err);
+    if (err != ESP_OK) {
+        return err;
+    }
     /* Let's find out if the device is provisioned */
-    network_prov_mgr_is_wifi_provisioned(provisioned);
+    err = network_prov_mgr_is_wifi_provisioned(provisioned);
+    ESP_LOGI(TAG, "[BLE-DIAG] is_wifi_provisioned returned: %s (0x%x), provisioned=%d",
+             esp_err_to_name(err), err, *provisioned);
+    if (err != ESP_OK) {
+        network_prov_mgr_deinit();
+        return err;
+    }
     /* If device is not yet provisioned start provisioning service */
     if (!(*provisioned)) {
         ESP_LOGI(TAG, "Starting provisioning");
@@ -219,13 +241,17 @@ esp_err_t app_wifi_internal_start(const char *pop, const char *service_name,
             0xb4, 0xdf, 0x5a, 0x1c, 0x3f, 0x6b, 0xf4, 0xbf,
             0xea, 0x4a, 0x82, 0x03, 0x04, 0x90, 0x1a, 0x02,
         };
-        esp_err_t err = network_prov_scheme_ble_set_service_uuid(custom_service_uuid);
+        err = network_prov_scheme_ble_set_service_uuid(custom_service_uuid);
+        ESP_LOGI(TAG, "[BLE-DIAG] set_service_uuid returned: %s (0x%x)",
+                 esp_err_to_name(err), err);
         if (err != ESP_OK) {
             ESP_LOGE(TAG, "wifi_prov_scheme_ble_set_service_uuid failed %d", err);
             return err;
         }
         if (mfg_data) {
             err = network_prov_scheme_ble_set_mfg_data(mfg_data, mfg_data_len);
+            ESP_LOGI(TAG, "[BLE-DIAG] set_mfg_data returned: %s (0x%x)",
+                     esp_err_to_name(err), err);
             if (err != ESP_OK) {
                 ESP_LOGE(TAG, "Failed to set mfg data, err=0x%x", err);
                 return err;
@@ -234,7 +260,17 @@ esp_err_t app_wifi_internal_start(const char *pop, const char *service_name,
 #endif /* CONFIG_APP_NETWORK_PROV_TRANSPORT_BLE */
 
         /* Start provisioning service */
-        ESP_ERROR_CHECK(network_prov_mgr_start_provisioning(security, (const void *) sec_params, service_name, service_key));
+        ESP_LOGI(TAG, "[BLE-DIAG] Calling network_prov_mgr_start_provisioning");
+        err = network_prov_mgr_start_provisioning(security, (const void *) sec_params,
+                                                  service_name, service_key);
+        ESP_LOGI(TAG, "[BLE-DIAG] start_provisioning returned: %s (0x%x)",
+                 esp_err_to_name(err), err);
+        if (err != ESP_OK) {
+            network_prov_mgr_deinit();
+            return err;
+        }
+        ESP_LOGI(TAG, "[BLE-DIAG] BLE provisioning service started; advertising name=%s",
+                 service_name);
     } else {
         ESP_LOGI(TAG, "Already provisioned, starting Wi-Fi STA");
         /* We don't need the manager as device is already provisioned,

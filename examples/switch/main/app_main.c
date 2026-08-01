@@ -240,16 +240,42 @@ void app_main()
     /* Start the ESP RainMaker Agent */
     esp_rmaker_start();
 
-    err = app_network_set_custom_mfg_data(MFG_DATA_DEVICE_TYPE_SWITCH, MFG_DATA_DEVICE_SUBTYPE_SWITCH);
-    /* Start the Wi-Fi.
-     * If the node is provisioned, it will start connection attempts,
-     * else, it will start Wi-Fi provisioning. The function will return
-     * after a connection has been successfully established
-     */
+    // err = app_network_set_custom_mfg_data(MFG_DATA_DEVICE_TYPE_SWITCH, MFG_DATA_DEVICE_SUBTYPE_SWITCH);
+    // /* Start the Wi-Fi.
+    //  * If the node is provisioned, it will start connection attempts,
+    //  * else, it will start Wi-Fi provisioning. The function will return
+    //  * after a connection has been successfully established
+    //  */
+    // err = app_network_start(POP_TYPE_RANDOM);
+
+
+    
+    /*
+    * BLE 发现兼容性 A/B 测试：
+    *
+    * 暂时不添加自定义 Manufacturer Data，使扫描响应包只携带完整设备名，
+    * 用于排除部分 Android 手机未正确合并扫描响应、导致设备名为空的问题。
+    *
+    * 此修改不影响：
+    * - Provisioning Security 2
+    * - PoP
+    * - Service UUID
+    * - Wi-Fi 配网
+    * - RainMaker Claim
+    */
+    ESP_LOGW(TAG,
+            "BLE discovery compatibility test: custom manufacturer data disabled");
+
     err = app_network_start(POP_TYPE_RANDOM);
+
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Could not start Wifi. Aborting!!!");
         vTaskDelay(5000/portTICK_PERIOD_MS);
         abort();
     }
+
+
+
+
+
 }

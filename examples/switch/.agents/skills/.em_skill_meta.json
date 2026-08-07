@@ -1,0 +1,14 @@
+{
+  "source": "embed-ai-tool",
+  "version": "647c3ac",
+  "installed_at": "2026-08-01T04:44:45.002468+00:00",
+  "agent": "codex",
+  "skills": [
+    "build-idf",
+    "flash-idf",
+    "memory-analysis",
+    "rtos-debug",
+    "serial-monitor",
+    "static-analysis"
+  ]
+}

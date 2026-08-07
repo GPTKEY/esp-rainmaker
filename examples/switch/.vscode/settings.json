@@ -1,17 +1,18 @@
 {
-    "idf.currentSetup": "F:\\esp\\.espressif\\v6.0.1\\esp-idf",
-    "files.exclude": {
-        "**/build": true
-    },
-    "search.exclude": {
-        "**/build": true
-    },
-    "files.watcherExclude": {
-        "**/build/**": true
-    },
-    "idf.flashType": "JTAG",
-    "idf.portWin": "COM11",
-    "idf.openOcdConfigs": [
-        "board/esp32s3-builtin.cfg"
-    ]
+  "idf.currentSetup": "F:\\esp\\.espressif\\v6.0.1\\esp-idf",
+  "files.exclude": {
+    "**/build": true
+  },
+  "search.exclude": {
+    "**/build": true
+  },
+  "files.watcherExclude": {
+    "**/build/**": true
+  },
+  "idf.flashType": "JTAG",
+  "idf.portWin": "COM11",
+  "idf.openOcdConfigs": [
+    "board/esp32s3-builtin.cfg"
+  ],
+  "idf.customExtraVars": {}
 }

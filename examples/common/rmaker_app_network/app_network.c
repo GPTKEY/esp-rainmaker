@@ -618,6 +618,8 @@ esp_err_t app_network_start(app_network_pop_type_t pop_type)
      */
     char service_name[strlen(CONFIG_APP_NETWORK_PROV_NAME_PREFIX) + 1 + 6 + 1];
     get_device_service_name(service_name, sizeof(service_name));
+    ESP_LOGI(TAG, "[BLE-DIAG] app_network_start: service=%s pop_type=%d",
+             service_name, pop_type);
 
     char *pop = NULL;
     /* Do we want a proof-of-possession (ignored if Security 0 is selected):
@@ -648,6 +650,7 @@ esp_err_t app_network_start(app_network_pop_type_t pop_type)
     bool provisioned = false;
 
 #if CONFIG_APP_PROV_SECURITY_VERSION_2
+    ESP_LOGI(TAG, "[BLE-DIAG] Provisioning configuration: BLE + Security 2");
     if (!pop) {
         ESP_LOGE(TAG, "PoP is required for security version 2");
         return ESP_ERR_INVALID_ARG;
@@ -677,6 +680,8 @@ esp_err_t app_network_start(app_network_pop_type_t pop_type)
 
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
     err = app_wifi_internal_start(pop, service_name, service_key, custom_mfg_data, custom_mfg_data_len, &provisioned);
+    ESP_LOGI(TAG, "[BLE-DIAG] app_wifi_internal_start returned: %s (0x%x), provisioned=%d",
+             esp_err_to_name(err), err, provisioned);
 #endif
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
     err = thread_start(pop, service_name, service_key, custom_mfg_data, custom_mfg_data_len, &provisioned);

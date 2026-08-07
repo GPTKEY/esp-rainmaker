@@ -41,6 +41,31 @@ typedef enum {
 esp_rmaker_user_mapping_state_t esp_rmaker_user_node_mapping_get_state(void);
 
 /**
+ * @brief Read the persisted User-Node mapping state without initializing RainMaker Core.
+ *
+ * This API checks only the persistent proof maintained by the RainMaker User Mapping
+ * implementation. It does not start the RainMaker work queue, MQTT, claiming or network
+ * provisioning. Applications should use this when boot-time policy needs to distinguish a
+ * node which has already completed User-Node mapping from a node which has never been mapped.
+ *
+ * When CONFIG_ESP_RMAKER_USER_ID_CHECK is enabled, a missing persisted user id is reported as
+ * ESP_RMAKER_USER_MAPPING_RESET and a valid non-empty persisted user id is reported as
+ * ESP_RMAKER_USER_MAPPING_DONE. Storage errors are returned to the caller instead of being
+ * converted to RESET, so a damaged/unavailable NVS cannot be mistaken for an unbound node.
+ *
+ * @param[out] state Output persistent mapping state. The output is set to
+ *                   ESP_RMAKER_USER_MAPPING_RESET before storage is inspected.
+ *
+ * @return ESP_OK when the persistent state was read successfully, including the normal
+ *         "not mapped yet" case.
+ * @return ESP_ERR_NOT_SUPPORTED when CONFIG_ESP_RMAKER_USER_ID_CHECK is disabled.
+ * @return ESP_ERR_INVALID_ARG when state is NULL.
+ * @return Other NVS errors when persistent storage cannot be inspected reliably.
+ */
+esp_err_t esp_rmaker_user_node_mapping_get_persisted_state(
+    esp_rmaker_user_mapping_state_t *state);
+
+/**
  * Create User Mapping Endpoint
  *
  * This will create a custom provisioning endpoint for user-node mapping.

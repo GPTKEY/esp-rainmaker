@@ -19,8 +19,11 @@ dependencies:
     version: "~1.1.1"
   espressif/esp_schedule:
     version: "~1.3.2"
+  # RM3-B requires the public endpoint_unregister/register APIs from network_provisioning 1.2.4.
+  # Pin the validated component version so the host firmware can replace only the standard
+  # prov-config endpoint handler while keeping the official BLE/Security2/protobuf stack.
   espressif/network_provisioning:
-    version: ">=1.*"
+    version: "1.2.4"
     rules:
       - if: "idf_version >= 5.1"
       - if: "target not in [linux]"
